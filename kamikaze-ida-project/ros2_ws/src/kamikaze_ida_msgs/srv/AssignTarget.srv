@@ -1,0 +1,8 @@
+# Hedef atama servisi (sürü koordinasyonu)
+uint8 vehicle_id          # Atanacak araç (0 = otomatik)
+uint32 target_id          # Hedef ID
+uint8 priority            # 1-10
+---
+bool success
+uint8 assigned_vehicle_id
+string message

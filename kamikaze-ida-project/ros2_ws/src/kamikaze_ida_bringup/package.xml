@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>kamikaze_ida_bringup</name>
+  <version>2.0.0</version>
+  <description>Kamikaze IDA Sistem Başlatma - 5 araçlık sürü launch</description>
+  <maintainer email="dev@kamikaze-ida.local">Kamikaze IDA Team</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>kamikaze_ida_msgs</exec_depend>
+  <exec_depend>kamikaze_ida_navigation</exec_depend>
+  <exec_depend>kamikaze_ida_perception</exec_depend>
+  <exec_depend>kamikaze_ida_swarm</exec_depend>
+  <exec_depend>kamikaze_ida_guidance</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,7 @@
+# Angajman başlatma servisi
+uint32 target_id
+uint8[] vehicle_ids       # Angaje edecek araçlar (boş = tümü)
+bool synchronized         # Eşzamanlı saldırı
+---
+bool success
+string message

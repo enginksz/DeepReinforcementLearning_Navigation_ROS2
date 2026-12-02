@@ -1,242 +1,398 @@
-# Kamikaze IDA - İnsansız Su Üstü Deniz Aracı (USV)
-## Konsept Tasarım Belgesi
+# KAMİKAZE IDA - KONSEPT TASARIMI
 
-**Proje Kodu:** KMK-IDA-001  
-**Versiyon:** 1.0  
-**Tarih:** Aralık 2026
+## 1. REFERANS SİSTEMLER
 
----
+### 1.1 ASELSAN ALBATROS-S (Kamikaze IDA - KİDA)
+Türkiye'nin milli kamikaze insansız deniz aracı sistemi.
 
-## 1. YÖNETİCİ ÖZETİ
+| Özellik | Değer |
+|---------|-------|
+| Üretici | ASELSAN |
+| Platform Tipi | Kamikaze IDA (KİDA) |
+| Uzunluk | 7.2 metre |
+| Ağırlık | 2,200 kg |
+| Savaş Başlığı | 200 kg patlayıcı |
+| Menzil | 200+ deniz mili |
+| Hız | 40+ knot |
+| Operasyon Süresi | 10+ saat |
+| Sürü Mimarisi | **MERKEZİ KONTROLDEN BAĞIMSIZ (DAĞITIK)** |
+| Haberleşme | Örgü (Mesh) RF + Uydu + 4G/LTE |
 
-Kamikaze IDA, deniz üstü hedeflere karşı kullanılmak üzere tasarlanan, düşük maliyetli, yüksek hızlı ve otonom operasyon kabiliyetine sahip tek kullanımlık (expendable) insansız su üstü aracıdır (USV - Unmanned Surface Vehicle). Araç, asimetrik deniz savaşı konseptine uygun olarak, düşman gemilerine karşı etkili bir caydırıcılık ve saldırı kapasitesi sağlamayı hedeflemektedir.
+**ALBATROS-S Temel Felsefesi:**
+- **Merkezi kontrolden bağımsız** sürü formasyonu
+- Görevlerin sürü unsurları arasında **otonom paylaşımı**
+- Sürüdeki **eksilmelere karşı göreve devam** edebilme
+- Homojen ve **heterojen dağıtık mimari** (ALBATROS-S + MİR IDA)
 
----
+### 1.2 HAVELSAN SANCAR (Silahlı IDA - SİDA)
+Silahlı insansız deniz aracı platformu.
 
-## 2. MİSYON PROFİLİ
+| Özellik | Değer |
+|---------|-------|
+| Üretici | HAVELSAN |
+| Platform Tipi | Silahlı IDA (SİDA) |
+| Uzunluk | 12.7 metre |
+| Ağırlık | 9 ton |
+| Silah Sistemi | RCWS (Uzaktan Kumandalı) |
+| Savaş Yönetimi | ADVENT ROTA |
+| Navigasyon | BLUEVISION (görüntü tabanlı) |
+| GNSS | GNSS-KASK (milli alıcı) |
+| Sensör Veri Dağıtımı | SUBSTAR GVDS |
 
-### 2.1 Birincil Misyonlar
-- **Deniz Üstü Saldırı (Anti-Surface Warfare - ASuW):** Düşman savaş gemileri, lojistik destek gemileri ve ticari hedeflere karşı doğrudan çarpma/patlama saldırısı
-- **Liman Savunması:** Kritik deniz üslerinin ve limanların savunması
-- **Deniz Kontrolü:** Stratejik boğazlar ve dar su yollarının kontrolü
+## 2. DAĞITIK SÜRÜ MİMARİSİ
 
-### 2.2 İkincil Misyonlar
-- **Keşif ve Gözetleme:** Hedef tespiti ve koordinat iletimi
-- **Mayın Tespit/İmha:** Uzaktan kontrollü mayın arama operasyonları
-- **Aldatma Operasyonları:** Radar yansıtıcılar ile düşman savunma sistemlerini meşgul etme
+### 2.1 Temel Prensip: Merkezi Kontrolden Bağımsızlık
 
-### 2.3 Operasyonel Senaryo
 ```
-Fırlatma → Otonom Seyir → Hedef Algılama → Hedef Kilitleme → Terminal Dalış → Çarpma
+╔══════════════════════════════════════════════════════════════════╗
+║           ALBATROS-S DAĞITIK SÜRÜ MİMARİSİ                       ║
+║                                                                   ║
+║   • Merkezi kontrol birimi YOK                                    ║
+║   • Her araç eşit karar yetkisine sahip                          ║
+║   • Konsensüs tabanlı koordinasyon                               ║
+║   • Bir veya birden fazla araç kaybında görev DEVAM EDER         ║
+║   • Dinamik rol atama (görev bazlı)                              ║
+╚══════════════════════════════════════════════════════════════════╝
 ```
 
----
+### 2.2 Dağıtık vs Merkezi Mimari Karşılaştırması
 
-## 3. FİZİKSEL ÖZELLİKLER
+| Özellik | Merkezi kontrol (eski model) | Dağıtık (ALBATROS-S) |
+|---------|---------------------|----------------------|
+| Karar verme | Merkezi kontrol birimi | Konsensüs |
+| Tek nokta arızası | VAR | YOK |
+| Kontrol birimi kaybı | Görev DURUR | Görev DEVAM EDER |
+| Ölçeklenebilirlik | Zor | Kolay |
+| Gecikme | Yüksek (merkezi darboğaz) | Düşük |
+| Esneklik | Düşük | Yüksek |
 
-### 3.1 Gövde Tasarımı
+### 2.3 Sürü Topolojisi (5 Araç)
 
-| Parametre | Değer |
-|-----------|-------|
-| Uzunluk | 4.5 - 5.5 m |
-| Genişlik | 1.2 - 1.5 m |
-| Derinlik (Draft) | 0.4 - 0.6 m |
-| Toplam Ağırlık | 350 - 450 kg |
-| Faydalı Yük Kapasitesi | 150 - 200 kg (patlayıcı) |
-| Gövde Malzemesi | Karbon Fiber Takviyeli Polimer (CFRP) |
-| Radar Kesit Alanı (RCS) | < 0.1 m² |
+```
+                    KOMUTA MERKEZİ
+                    (Görev Atama)
+                         |
+                         | (Başlangıç görevi)
+                         v
+    ╔════════════════════════════════════════════════╗
+    ║            ÖRGÜ (MESH) AĞI                     ║
+    ║                                                 ║
+    ║      IDA-A ←────→ IDA-B ←────→ IDA-C          ║
+    ║        ↑ ╲         ↑         ╱ ↑              ║
+    ║        │   ╲       │       ╱   │              ║
+    ║        │     ╲     │     ╱     │              ║
+    ║        ↓       ╲   ↓   ╱       ↓              ║
+    ║      IDA-D ←────→ IDA-E ←─────────            ║
+    ║                                                 ║
+    ║   Her düğüm diğer tüm düğümlerle iletişimde   ║
+    ╚════════════════════════════════════════════════╝
+```
 
-### 3.2 Gövde Geometrisi
-- **Tip:** Deep-V gövde formu (deniz durumu toleransı için)
-- **Baş Açısı:** 21-24°
-- **Karina Tipi:** Çift kademeli (stepped hull)
-- **Üst Yapı:** Düşük profilli, radar emici malzeme kaplı
+**Not:** Araçlar A, B, C, D, E olarak adlandırılır (numerik sıra ima etmeden).
 
-### 3.3 Performans Özellikleri
+### 2.4 Dinamik Rol Atama
 
-| Parametre | Değer |
-|-----------|-------|
-| Maksimum Hız | 45-55 knot (83-102 km/s) |
-| Seyir Hızı | 25-30 knot |
-| Terminal Hız | 50+ knot |
-| Menzil (Seyir Hızında) | 150-200 deniz mili |
-| Menzil (Maksimum Hızda) | 80-100 deniz mili |
-| Dayanıklılık | 6-8 saat (otonom mod) |
-| Deniz Durumu Toleransı | Sea State 4 (1.25-2.5m dalga) |
+**Sabit araç rolleri yoktur.** Hiçbir araç "komuta" veya "üst" konumunda değildir.
+Roller görev ve duruma göre sürü içinde konsensüsle **dinamik** atanır:
 
----
+| Araç | Statü | Olası dinamik roller |
+|------|-------|----------------------|
+| IDA-A | Eşit üye | SCOUT / ENGAGE / RELAY / DECOY / RESERVE |
+| IDA-B | Eşit üye | SCOUT / ENGAGE / RELAY / DECOY / RESERVE |
+| IDA-C | Eşit üye | SCOUT / ENGAGE / RELAY / DECOY / RESERVE |
+| IDA-D | Eşit üye | SCOUT / ENGAGE / RELAY / DECOY / RESERVE |
+| IDA-E | Eşit üye | SCOUT / ENGAGE / RELAY / DECOY / RESERVE |
 
-## 4. TAHRİK SİSTEMİ
+```
+┌─────────────────────────────────────────────────────────────┐
+│                  DİNAMİK ROL HAVUZU                         │
+├─────────────────────────────────────────────────────────────┤
+│  ANGAJMAN     : Hedefe en yakın/uygun araç(lar)            │
+│  KEŞİF        : Sensör kapasitesi yüksek araç(lar)         │
+│  RELAY        : İletişim köprüsü gereken araç              │
+│  ALDATMA      : CIWS dikkatini dağıtacak araç(lar)         │
+│  YEDEK        : Kayıp durumunda devreye girecek araç       │
+└─────────────────────────────────────────────────────────────┘
 
-### 4.1 Ana Tahrik
-- **Motor Tipi:** Yüksek performanslı dizel outboard motor
-- **Güç:** 200-300 HP
-- **Yakıt:** Dizel (JP-5/JP-8 uyumlu)
-- **Yakıt Kapasitesi:** 120-150 litre
-- **Pervane:** Yüksek hızlı, kavitasyona dayanıklı paslanmaz çelik
+Rol ataması KRİTERLERİ:
+  • Hedefe mesafe
+  • Mevcut batarya/yakıt durumu
+  • Sensör sağlığı
+  • Silah durumu (armed/safe)
+  • İletişim kalitesi
+```
 
-### 4.2 Alternatif Tahrik Seçenekleri
-1. **Jet Tahrik:** Su jeti sistemi (düşük RCS, sessiz operasyon)
-2. **Elektrik-Hibrit:** Yaklaşma fazında sessiz elektrik motoru
-3. **Çift Motor:** Yedeklilik ve manevra kabiliyeti için
+### 2.5 Konsensüs Mekanizması
 
----
+```
+┌──────────────────────────────────────────────────────────┐
+│              KONSENSÜS TABANLI KARAR VERME               │
+├──────────────────────────────────────────────────────────┤
+│                                                          │
+│  1. HERHANGİ BİR ARAÇ hedef tespit eder                 │
+│                    ↓                                     │
+│  2. Hedef bilgisini TÜM SÜRÜYE yayınlar                 │
+│                    ↓                                     │
+│  3. Her araç KENDİ UYGUNLUĞUNU hesaplar                 │
+│     (mesafe, durum, kapasite)                           │
+│                    ↓                                     │
+│  4. Uygunluk skorları PAYLAŞILIR                        │
+│                    ↓                                     │
+│  5. EN UYGUN ARAÇ(LAR) otomatik belirlenir              │
+│     (Byzantine Fault Tolerant konsensüs)                │
+│                    ↓                                     │
+│  6. Seçilen araç(lar) ANGAJMANA geçer                   │
+│     Diğerleri DESTEK rolü alır                          │
+│                                                          │
+└──────────────────────────────────────────────────────────┘
+```
 
-## 5. SAVAŞ BAŞLIĞI SİSTEMİ
+## 3. PLATFORM TASARIMI
 
-### 5.1 Patlayıcı Yük
-| Parametre | Değer |
-|-----------|-------|
-| Patlayıcı Tipi | Kompozit B veya PBXN-109 |
-| Patlayıcı Miktarı | 150-200 kg |
-| Zırh Delici Kabiliyeti | 50mm RHA eşdeğeri |
-| Patlama Tipi | Şekilli yük (shaped charge) + Parça tesirli |
+### 3.1 Fiziksel Özellikler
 
-### 5.2 Fünye Sistemi
-- **Birincil:** Temas fünyesi (piezoelektrik)
-- **İkincil:** Manyetik yakınlık fünyesi
-- **Yedek:** Zaman gecikmeli mekanik fünye
-- **Güvenlik:** Çoklu güvenlik kilitleri (arming distance: 500m)
+```
++------------------------------------------+
+|           KAMİKAZE IDA (KİDA)            |
++------------------------------------------+
+| Uzunluk        : 7.2 m                   |
+| Genişlik       : 2.0 m                   |
+| Yükseklik      : 1.8 m (su üstü)         |
+| Deplasman      : 2,200 kg                |
+| Savaş Başlığı  : 200 kg (HE/Tandem)      |
+| Faydalı Yük    : ≥ 250 kg                |
++------------------------------------------+
+| PERFORMANS                               |
++------------------------------------------+
+| Max Hız        : ≥ 40 knot               |
+| Seyir Hızı     : 30 knot                 |
+| Saldırı Hızı   : 40+ knot                |
+| Operasyon      : ≥ 10 saat               |
+| Menzil         : 200+ NM                 |
+| Tahrik         : Dizel + Su Jeti         |
++------------------------------------------+
+```
 
----
+### 3.2 Gövde Tasarımı
 
-## 6. SENSÖR VE ALGILAMA SİSTEMLERİ
+```
+     [RADAR/EO-IR]
+          |
+    ======|======    <-- Sensör Mast
+   /      |      \
+  /   +-------+   \
+ /    |  INS  |    \
+|     | GNSS  |     |
+|  +--+-------+--+  |
+|  |   AVIYONIK  |  |   <-- Elektronik Kompartıman
+|  |   HABERLEŞME|  |       (Dağıtık işlem ünitesi)
+|  +-------------+  |
+|  |             |  |
+|  |   YAKIT    |  |   <-- Dizel
+|  |             |  |
+|  +-------------+  |
+|  |   SAVAŞ    |  |
+|  |   BAŞLIĞI  |  |   <-- 200 kg HE
+|  |   (200kg)  |  |
+|  +-------------+  |
+   \             /
+    \===========/ 
+         ||
+    [SU JETİ]          <-- Tahrik Sistemi
+```
 
-### 6.1 Navigasyon Sensörleri
-| Sensör | Amaç |
-|--------|------|
-| GPS/GNSS (Çift Frekanslı) | Birincil konum belirleme |
-| INS (IMU + Jiroskop) | GPS-reddedilen ortamlar |
-| Doppler Hız Logu | Su altı hız ölçümü |
-| Dijital Pusula | Yön belirleme |
-| Lidar/Radar Altimetre | Deniz seviyesi ölçümü |
+## 4. FORMASYON YÖNETİMİ
 
-### 6.2 Hedef Algılama Sensörleri
-| Sensör | Özellikler |
-|--------|------------|
-| Elektro-Optik/Kızılötesi (EO/IR) | Çift spektrum, 10+ km menzil |
-| X-Band Deniz Radarı | Yüzey hedef tespiti, 20+ km |
-| Pasif ESM Alıcısı | Radar emisyon tespiti |
-| AIS Alıcısı | Ticari gemi tanımlama |
-| Akustik Sensör Dizisi | Gemi motor sesi tespiti |
+### 4.1 Otonom Formasyon Değişimi
 
-### 6.3 İletişim Sistemleri
-| Sistem | Kullanım |
-|--------|----------|
-| UHF/VHF Radyo | Yakın mesafe komuta kontrol |
-| SATCOM (Ku/Ka-Band) | Ufuk ötesi iletişim |
-| Link-16/Link-22 Veri Bağı | NATO entegrasyonu |
-| Mesh Network | Sürü operasyonları |
-| LPI/LPD İletişim | Düşük tespit olasılıklı iletişim |
+Formasyonlar **merkezi komut olmadan**, sürü içi konsensüsle değişir:
 
----
+```
+SEYİR FORMASYONU                ARAMA FORMASYONU
+(Enerji verimli)                (Geniş tarama)
 
-## 7. OTONOM OPERASYON MODLARİ
+      ●                    ●────●────●────●────●
+     / \                   
+    ●   ●                  Tetikleyici: Arama bölgesine giriş
+   / \   \                 
+  ●   ●   ●                
 
-### 7.1 Operasyon Modları
 
-1. **Manuel Kontrol (RC Mode)**
-   - Operatör direkt kontrol
-   - Menzil: Görüş hattı (10-15 km)
-   - Kullanım: Test, kalibrasyonlar
+SALDIRI FORMASYONU              DAĞILMA (CIWS Kaçınma)
+(Saturasyon)                    (Rastgele dağılım)
 
-2. **Yarı-Otonom (Semi-Autonomous)**
-   - Waypoint navigasyonu
-   - Operatör onaylı hedef seçimi
-   - İnsan döngüde (Human-in-the-Loop)
+    ● ● ●                           ●
+      |                        ●         ●
+      ●                             ●
+      |                                  ●
+      ●                        
+                               Tetikleyici: CIWS radarı algılandı
+Tetikleyici: Hedef teyidi      (ESM uyarısı)
+```
 
-3. **Tam Otonom (Fully Autonomous)**
-   - AI tabanlı hedef tanıma
-   - Otonom karar verme
-   - İnsan döngüde veya döngü üzerinde
+### 4.2 Formasyon Geçiş Kuralları
 
-4. **Sürü Modu (Swarm Mode)**
-   - Çoklu araç koordinasyonu
-   - Dağıtık karar verme
-   - Hedef paylaşımı
+| Mevcut Durum | Tetikleyici | Yeni Formasyon |
+|--------------|-------------|----------------|
+| Seyir | Arama bölgesine giriş | Arama (çizgi) |
+| Arama | Hedef tespiti | Saldırı (ok) |
+| Saldırı | CIWS radarı algılandı | Dağılma |
+| Herhangi | %50+ kayıp | Yeniden gruplama |
+| Herhangi | Görev iptali | Geri çekilme |
 
-### 7.2 Otonomi Seviyeleri (SAE J3016 Adaptasyonu)
+## 5. KAYIP TOLERANSI
 
-| Seviye | Tanım | Uygulama |
-|--------|-------|----------|
-| L0 | Otonom değil | Test modu |
-| L1 | Sürücü yardımı | Rota takibi |
-| L2 | Kısmi otonom | Engelden kaçınma |
-| L3 | Koşullu otonom | Hedef tespiti |
-| L4 | Yüksek otonom | Terminal rehberlik |
-| L5 | Tam otonom | Sürü operasyonu |
+### 5.1 Degraded Mode Operasyonu
 
----
+```
+┌─────────────────────────────────────────────────────────┐
+│              KAYIP TOLERANS MATRİSİ                     │
+├──────────┬──────────────────────────────────────────────┤
+│ Kayıp    │ Sistem Davranışı                             │
+├──────────┼──────────────────────────────────────────────┤
+│ 1 araç   │ Görev %100 devam, roller yeniden dağıtılır  │
+│ 2 araç   │ Görev %100 devam, kapasite azalır           │
+│ 3 araç   │ Görev DEVAM (minimum 2 araç yeterli)        │
+│ 4 araç   │ Tek araç bağımsız görev tamamlar            │
+│ 5 araç   │ Görev başarısız (tüm sürü kaybı)            │
+└──────────┴──────────────────────────────────────────────┘
+```
 
-## 8. HAYATTA KALMA VE ALDATMA SİSTEMLERİ
+### 5.2 Self-Healing Mekanizması
 
-### 8.1 Düşük Gözlenebilirlik (Stealth)
-- Radar emici malzeme (RAM) kaplama
-- IR imza azaltma (soğutmalı egzoz)
-- Akustik imza azaltma (susturucu, titreşim izolasyonu)
-- Küçük fiziksel profil
+```
+   Normal Durum              Araç Kaybı              Yeniden Yapılanma
+                                  
+   A ←→ B ←→ C              A ←→ [X] ←→ C            A ←←←←←←←→ C
+   ↑         ↑              ↑           ↑            ↑           ↑
+   ↓         ↓              ↓           ↓            ↓           ↓
+   D ←→ E                   D ←→ E                   D ←←←←←←←→ E
+                                  
+                            B kaybı algılandı       Mesh yeniden oluştu
+                            (2 saniye timeout)       Görev devam ediyor
+```
 
-### 8.2 Aktif Karşı Önlemler
-- Chaff/Flare dispenseri
-- Duman perdesi jeneratörü
-- Elektronik karıştırma (ECM)
-- Aldatıcı radar yansıtıcılar
+## 6. SENSÖR SİSTEMLERİ
 
-### 8.3 Ek Özellikler
-- Otomatik batırma (scuttle) sistemi
-- Şifreli veri silme
-- Self-destruct mekanizması
+### 6.1 Sensör Paketi
 
----
+| Sensör | Tip | Menzil | Referans |
+|--------|-----|--------|----------|
+| Seyir Radarı | X-band | 20 NM | ASELSAN |
+| EO Kamera | Full HD | 5 km | - |
+| IR Kamera | Termal | 3 km | - |
+| GNSS | Anti-jam, çift frekans | - | GNSS-KASK |
+| INS | Fiber Optik Jiroskop | - | - |
+| ESM | 2-18 GHz | 50 km | - |
 
-## 9. PLATFORM ENTEGRASYONU
+### 6.2 Dağıtık Sensör Füzyonu
 
-### 9.1 Fırlatma Platformları
-- Kara bazlı: Treyler/kamyon monteli rampa
-- Gemi bazlı: Çeşitli savaş gemileri, amfibi gemiler
-- Hava bazlı: Helikopter veya uçak ile taşıma (gelecek aşama)
+```
+┌────────────────────────────────────────────────────────┐
+│          DAĞITIK SENSÖR FÜZYONU                        │
+├────────────────────────────────────────────────────────┤
+│                                                        │
+│  IDA-A: Radar tespiti ──┐                             │
+│                         │                              │
+│  IDA-B: EO tespiti ─────┼──→ MESH üzerinden paylaşım  │
+│                         │           │                  │
+│  IDA-C: ESM tespiti ────┘           ↓                  │
+│                              ┌──────────────┐          │
+│                              │ HER ARAÇTA   │          │
+│                              │ YEREL FÜZYON │          │
+│                              └──────────────┘          │
+│                                     │                  │
+│                                     ↓                  │
+│                              Ortak Hedef Resmi         │
+│                              (Consensus Track)         │
+└────────────────────────────────────────────────────────┘
+```
 
-### 9.2 Kontrol İstasyonu
-- Taşınabilir Yer Kontrol İstasyonu (GCS)
-- Gemi entegre CMS (Combat Management System)
-- Merkezi Komuta Kontrol Merkezi
+## 7. HABERLEŞME SİSTEMİ
 
----
+### 7.1 Örgü (Mesh) Haberleşme
 
-## 10. ÇEVRESEL KOŞULLAR
+```
+┌──────────────────────────────────────────────────────┐
+│              ÖRGÜ TOPOLOJİSİ                         │
+├──────────────────────────────────────────────────────┤
+│                                                      │
+│  • Her araç hem DÜĞÜM hem ROUTER                    │
+│  • Çoklu yol (multi-path) redundancy                │
+│  • Otomatik rota keşfi                              │
+│  • Self-healing (düğüm kaybında yeniden rotalama)   │
+│                                                      │
+│  Protokol: Taktik Örgüsel Haberleşme (ASELSAN)      │
+│  Yedek: Uydu (Dar bant) + 4G/LTE                    │
+│                                                      │
+└──────────────────────────────────────────────────────┘
+```
 
-| Parametre | Değer |
-|-----------|-------|
-| Çalışma Sıcaklığı | -10°C ile +50°C |
-| Depolama Sıcaklığı | -40°C ile +70°C |
-| Nem | %0 - %100 (tuzlu su ortamı) |
-| Tuz Spreyi Dayanımı | MIL-STD-810G |
-| Şok/Titreşim | MIL-STD-810G |
+### 7.2 Haberleşme Modları
 
----
+| Mod | Kullanım | Bant | Menzil |
+|-----|----------|------|--------|
+| Mesh RF | Sürü içi, birincil | UHF/L | 20 km |
+| Uydu | Ufuk ötesi, komuta | Ku/Ka | Global |
+| 4G/LTE | Kıyı yakını, yedek | LTE | 10 km |
 
-## 11. YAŞAM DÖNGÜSÜ
+## 8. MİSYON PROFİLİ
 
-| Aşama | Süre |
-|-------|------|
-| Depolama Ömrü | 10+ yıl (bakımlı) |
-| Aktif Görev Süresi | Tek kullanım |
-| Bakım Periyodu | 6 aylık kontrol |
-| Batarya/Akü Ömrü | 2 yıl (değiştirilebilir) |
+### 8.1 Dağıtık Görev Akışı
 
----
+```
+[T+0]   FIRLATMA
+        • 5 araç bağımsız fırlatılır
+        • Mesh ağı otomatik kurulur
+              ↓
+[T+30]  SÜRÜ OLUŞUMU
+        • Araçlar birbirini keşfeder
+        • Konsensüs ile formasyon belirlenir
+        • Seyir formasyonuna geçiş
+              ↓
+[T+120] ARAMA BÖLGESİ
+        • Çizgi formasyonuna geçiş (konsensüs)
+        • Dağıtık sensör taraması
+              ↓
+[T+150] HEDEF TESPİTİ
+        • Tespit eden araç bilgiyi paylaşır
+        • Tüm araçlar hedefi doğrular
+        • Konsensüs ile hedef teyidi
+              ↓
+[T+160] GÖREV DAĞITIMI
+        • Her araç uygunluk skoru hesaplar
+        • En uygun araç(lar) belirlenir (konsensüs)
+        • Angajman rolleri atanır
+              ↓
+[T+170] SALDIRI
+        • Saldırı formasyonu (otomatik)
+        • Saturasyon için çoklu angajman
+        • CIWS algılanırsa → Dağılma
+              ↓
+[T+180] TERMİNAL
+        • Her araç bağımsız PN rehberlik
+        • Çarpma zamanlaması koordineli
+              ↓
+[T+185] ÇARPMA
+        • 200 kg x N savaş başlığı
+```
 
-## 12. KARŞILAŞTIRMALI ANALİZ
+## 9. STANAG 4817 UYUMLULUĞU
 
-| Özellik | Kamikaze IDA | Türk ULAQ | İran Shahed-136 (deniz) |
-|---------|--------------|-----------|-------------------------|
-| Uzunluk | 5m | 7m | 3.5m |
-| Hız | 50 knot | 35 knot | 185 km/s (hava) |
-| Menzil | 200 nm | 400 km | 2000 km |
-| Faydalı Yük | 200 kg | 200 kg | 50 kg |
-| Platform | USV | USV | UAV |
-| Maliyet | $50-80K | >$2M | ~$20K |
+NATO insansız deniz sistemleri interoperabilite standardı:
 
----
+| Seviye | Tanım | ALBATROS-S |
+|--------|-------|------------|
+| 1 | Temel durum raporlama | ✓ |
+| 2 | Waypoint navigasyonu | ✓ |
+| 3 | Sensör görevleri | ✓ |
+| 4 | Otonom karar | ✓ |
+| 5 | Sürü koordinasyonu | ✓ (Dağıtık) |
 
-*Belge Sonu - Konsept Tasarım v1.0*
+## 10. KAYNAKLAR
+
+1. ASELSAN ALBATROS-S Resmi Sayfası
+2. ASELSAN ALBATROS-S Broşürü (03.2026)
+3. SSB Sürü İDA Projesi Açıklamaları
+4. HAVELSAN SANCAR SİDA Platformu
+5. STANAG 4817 - USV Interoperability Standard

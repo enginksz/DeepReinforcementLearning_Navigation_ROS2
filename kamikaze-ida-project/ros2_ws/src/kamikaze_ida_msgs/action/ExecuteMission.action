@@ -1,0 +1,15 @@
+# Misyon yürütme action'ı
+# Goal
+uint8 mission_type
+geometry_msgs/Point[] waypoints
+uint32[] target_ids
+---
+# Result
+bool success
+uint8 targets_engaged
+string message
+---
+# Feedback
+uint8 current_phase
+float32 progress
+float32 distance_to_next_waypoint

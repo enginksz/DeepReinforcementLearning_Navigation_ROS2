@@ -1,0 +1,8 @@
+# Formasyon değiştirme servisi
+uint8 formation_type
+float64 reference_latitude
+float64 reference_longitude
+float32 reference_heading
+---
+bool success
+string message
